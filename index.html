@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flipkart Clone — Advanced Frontend Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#0066ff; --accent-2:#00c853; --glass: rgba(255,255,255,0.06);
+    --muted:#cbd5e1; --card:#0b1220;
+    --radius:12px; --container:1200px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:Inter,system-ui,Segoe UI,Arial;background:
+      linear-gradient(180deg, rgba(2,6,23,0.55), rgba(2,10,25,0.75)),
+      url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1920&q=80') center/cover fixed;
+    color:#fff;min-height:100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--container);margin:18px auto;padding:16px;background:rgba(4,8,16,0.45);border-radius:16px;backdrop-filter: blur(6px)}
+  header{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 6px}
+  .left{display:flex;align-items:center;gap:12px}
+  .logo{font-weight:800;font-size:22px;color:var(--accent)}
+  .search{display:flex;align-items:center;background:rgba(255,255,255,0.06);padding:8px 12px;border-radius:40px;gap:8px;min-width:420px;max-width:55%}
+  .search input{background:transparent;border:0;color:inherit;outline:0;font-size:14px;width:100%}
+  .icon-btn{background:transparent;border:0;color:inherit;cursor:pointer;padding:8px;border-radius:8px}
+  .right{display:flex;gap:10px;align-items:center}
+  .category-bar{display:flex;gap:8px;overflow:auto;padding:10px 6px;margin-top:8px}
+  .cat{padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:999px;cursor:pointer;font-weight:600}
+  .hero{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:16px;align-items:center}
+  @media (max-width:980px){ .hero{grid-template-columns:1fr} .search{min-width:200px;max-width:65%} }
+  .hero-left{padding:24px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.2));border-radius:14px}
+  .hero h1{font-size:28px;margin-bottom:8px}
+  .hero p{color:var(--muted);margin-bottom:12px}
+  .hero-cta{display:flex;gap:8px}
+  .btn{background:var(--accent);color:#021;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+  .actress{border-radius:12px;overflow:hidden;box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+  .actress img{width:100%;height:100%;object-fit:cover;display:block}
+  /* promo carousel */
+  .promo{height:160px;border-radius:12px;overflow:hidden;position:relative}
+  .promo-track{display:flex;height:100%;transition:transform 0.8s ease}
+  .promo-item{min-width:100%;flex:0 0 100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg, rgba(0,0,0,0.2), rgba(0,0,0,0.4));color:#fff;padding:12px}
+  .promo-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:8px}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,0.25);cursor:pointer}
+  .dot.active{background:var(--accent)}
+  /* sections */
+  .section{margin-top:18px}
+  .section h3{color:var(--accent);margin:6px 0 12px}
+  .row{display:flex;gap:14px;overflow:auto;padding-bottom:8px;scroll-behavior:smooth}
+  .row::-webkit-scrollbar{height:8px}
+  .card{min-width:220px;flex:0 0 220px;background:rgba(255,255,255,0.04);padding:12px;border-radius:12px;backdrop-filter:blur(4px);transition:transform .25s}
+  .card:hover{transform:translateY(-6px)}
+  .card img{width:100%;height:140px;object-fit:contain;border-radius:8px;background:linear-gradient(180deg,#071022,#0b1320)}
+  .title{font-weight:700;margin:8px 0 4px;font-size:15px}
+  .price{font-weight:800;color:var(--accent-2)}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .badge{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,0.04)}
+  .small{font-size:13px;color:var(--muted)}
+  .cart-btn{margin-top:10px;display:flex;gap:8px}
+  .cart-count{background:#ff3b30;color:#fff;padding:4px 8px;border-radius:999px;font-weight:700}
+  /* cart modal */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:9999}
+  .modal{width:96%;max-width:920px;background:linear-gradient(180deg,#071226,#08142a);padding:18px;border-radius:12px;color:#fff}
+  .cart-list{display:grid;gap:10px;max-height:55vh;overflow:auto;padding-right:8px}
+  .cart-item{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,0.02);padding:10px;border-radius:10px}
+  .qty{display:flex;gap:6px;align-items:center}
+  .chip{padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+  /* login */
+  .form{display:grid;gap:8px}
+  input[type="text"],input[type="email"],input[type="password"]{background:rgba(255,255,255,0.03);border:0;padding:10px;border-radius:8px;color:#fff;outline:0}
+  label.small{font-size:13px;color:var(--muted)}
+  /* small helpers */
+  .flex{display:flex;align-items:center;gap:8px}
+  .float-left{position:fixed;left:18px;bottom:18px;z-index:999}
+  .float-right{position:fixed;right:18px;bottom:18px;z-index:999}
+  /* animations */
+  @keyframes pulse {0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+  .promo-item .cta{animation:pulse 4s infinite}
+  /* responsive */
+  @media (max-width:780px){
+    .search{min-width:120px}
+    .hero{grid-template-columns:1fr}
+    .row{padding-left:6px}
+    .card{min-width:180px;flex:0 0 180px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <!-- Header -->
+  <header>
+    <div class="left">
+      <div class="logo">ShopVerse  </div>
+      <div class="search" role="search">
+        <button class="icon-btn" id="micBtn" title="Voice search">🎙</button>
+        <input id="searchInput" placeholder="Search for products, brands and more..." aria-label="search">
+        <button class="icon-btn" id="scannerBtn" title="Scan image">📷</button>
+      </div>
+      <div class="small">Deliver to <span id="locationText">Select location</span></div>
+    </div>
+
+    <div class="right">
+      <button class="icon-btn" id="offersBtn">🪙 Offers</button>
+      <button class="icon-btn" id="accountBtn">👤 Account</button>
+      <button class="icon-btn" id="cartOpenBtn">🛒 <span id="cartCount" class="cart-count" style="display:none">0</span></button>
+    </div>
+  </header>
+
+  <!-- categories -->
+  <div class="category-bar" id="categoryBar" aria-label="categories">
+    <div class="cat" data-cat="all">All</div>
+    <div class="cat" data-cat="mobiles">Mobiles</div>
+    <div class="cat" data-cat="fashion">Fashion</div>
+    <div class="cat" data-cat="electronics">Electronics</div>
+    <div class="cat" data-cat="home">Home</div>
+    <div class="cat" data-cat="appliances">Appliances</div>
+    <div class="cat" data-cat="beauty">Beauty</div>
+    <div class="cat" data-cat="offers">Offers</div>
+  </div>
+
+  <!-- hero + actress promotion + promo carousel -->
+  <div class="hero">
+    <div class="hero-left">
+      <h1>Welcome to ShopVerse Demo</h1>
+      <p class="small">Limited time offers • EMI options • Combo deals • Top brands</p>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn" id="shopNow">Shop Now</button>
+        <button class="btn ghost" id="signinBtn">Sign In</button>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:18px">
+        <div style="flex:1">
+          <div class="promo" id="promo">
+            <div class="promo-track" id="promoTrack">
+              <div class="promo-item">
+                <div style="max-width:700px;text-align:left">
+                  <h2 style="margin:0 0 6px">Mega Sale — Up to 70% off</h2>
+                  <p class="small" style="margin:0 0 8px">Top picks on mobiles, laptops & accessories — limited stock.</p>
+                  <div class="cta"><button class="btn">Grab Deals</button></div>
+                </div>
+              </div>
+              <div class="promo-item">
+                <div style="max-width:700px;text-align:left">
+                  <h2 style="margin:0 0 6px">Special Combo Offer</h2>
+                  <p class="small" style="margin:0 0 8px">Phone + Earbuds + Cover at special price.</p>
+                  <div class="cta"><button class="btn">View Combo</button></div>
+                </div>
+              </div>
+              <div class="promo-item">
+                <div style="max-width:700px;text-align:left">
+                  <h2 style="margin:0 0 6px">EMI Options Available</h2>
+                  <p class="small" style="margin:0 0 8px">Monthly plans from 3 to 24 months.</p>
+                  <div class="cta"><button class="btn">See EMI</button></div>
+                </div>
+              </div>
+            </div>
+            <div class="promo-dots" id="promoDots"></div>
+          </div>
+        </div>
+
+        <div class="actress">
+          <!-- Actress promotion (placeholder) -->
+          <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80" alt="Actress promotion">
+        </div>
+      </div>
+
+    </div>
+
+    <div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="flex:1">
+          <h4 style="margin:0 0 6px">Auto Promo</h4>
+          <div style="height:120px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,0.02)">
+            <div id="autoPromo" style="display:flex;flex-direction:column;height:100%;transition:transform .7s"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;background:rgba(255,255,255,0.02);padding:10px;border-radius:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div><strong>Quick Actions</strong><div class="small">Shortcuts</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="chip" id="locBtn">📍 Add Location</button>
+            <button class="chip" id="scannerSmall">🔎 Scan</button>
+            <button class="chip" id="dealsOpen">🔥 Deals</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sections: Top Deals (horizontal), Demand (vertical marquee), High Sale, Brands, Offers -->
+  <div class="section">
+    <h3>Top Deals</h3>
+    <div class="row" id="topDealsRow" tabindex="0"></div>
+  </div>
+
+  <div class="section">
+    <h3>In Demand (Auto Vertical)</h3>
+    <div style="height:140px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,0.02);padding:8px">
+      <div id="demandList" style="display:flex;flex-direction:column;gap:8px;transform:translateY(0);transition:transform .6s"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Highly Sold</h3>
+    <div class="row" id="highSoldRow"></div>
+  </div>
+
+  <div class="section">
+    <h3>Top Brands — High Quality</h3>
+    <div class="row" id="brandsRow"></div>
+  </div>
+
+  <div class="section">
+    <h3>Lower Cost & Offer Products</h3>
+    <div class="row" id="lowCostRow"></div>
+  </div>
+
+  <footer style="margin-top:20px;padding:12px;text-align:center;color:var(--muted)">© 2025 ShopVerse Demo • All features simulated</footer>
+</div>
+
+<!-- Modals -->
+<div id="modalBack" class="modal-back" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" id="modalBox">
+    <!-- content set dynamically -->
+  </div>
+</div>
+
+<!-- minimal icons/actions -->
+<script>
+  /***********************
+   * Sample product data
+   ***********************/
+  const PRODUCTS = [
+    {id:1,title:'Smartphone Alpha X',price:34999,brand:'A-Brand',rating:4.6, img:'https://via.placeholder.com/360x240?text=Phone+Alpha',category:'mobiles',tags:['Offer','EMI'] ,specs:{Display:'6.5"',RAM:'8GB',Storage:'128GB'}},
+    {id:2,title:'Noise Cancelling Headphones',price:4499,brand:'SoundCo',rating:4.4,img:'https://via.placeholder.com/360x240?text=Headphones',category:'electronics',tags:['Combo'] ,specs:{Battery:'30h',ANC:'Yes'}},
+    {id:3,title:'Ultra Laptop Pro',price:89999,brand:'ComputeX',rating:4.7,img:'https://via.placeholder.com/360x240?text=Laptop+Pro',category:'electronics',tags:['High Quality','EMI'] ,specs:{CPU:'i7',RAM:'16GB'}},
+    {id:4,title:'Smart Watch Z',price:11999,brand:'WearIt',rating:4.2,img:'https://via.placeholder.com/360x240?text=Smart+Watch',category:'wearables',tags:['Offer'] ,specs:{Battery:'14d',Sensors:'HR+SpO2'}},
+    {id:5,title:'Budget Phone Cute',price:8999,brand:'ValueX',rating:4.0,img:'https://via.placeholder.com/360x240?text=Budget+Phone',category:'mobiles',tags:['Low Cost'] ,specs:{RAM:'4GB',Storage:'64GB'}},
+    {id:6,title:'4K Action Cam',price:15999,brand:'CamPro',rating:4.3,img:'https://via.placeholder.com/360x240?text=Action+Cam',category:'electronics',tags:['Offer','Combo'] ,specs:{Resolution:'4K',Waterproof:'Yes'}},
+    {id:7,title:'Wireless Charger',price:1299,brand:'ChargeX',rating:4.1,img:'https://via.placeholder.com/360x240?text=Charger',category:'accessories',tags:['Low Cost'] ,specs:{Power:'15W'}},
+    {id:8,title:'Designer Headphones',price:15999,brand:'PremiumSound',rating:4.8,img:'https://via.placeholder.com/360x240?text=Designer+HP',category:'electronics',tags:['High Quality'] ,specs:{Material:'Aluminium'}},
+    {id:9,title:'Gaming Mouse',price:2499,brand:'GamerX',rating:4.5,img:'https://via.placeholder.com/360x240?text=Gaming+Mouse',category:'accessories',tags:['Offer'] ,specs:{DPI:'16000'}},
+    {id:10,title:'OLED TV 55"',price:129999,brand:'ViewMax',rating:4.7,img:'https://via.placeholder.com/360x240?text=OLED+TV',category:'electronics',tags:['High Quality','EMI'] ,specs:{Size:'55"',Resolution:'4K'}},
+  ];
+
+  /***********************
+   * Simple cart + account
+   ***********************/
+  let CART = JSON.parse(localStorage.getItem('demo_cart')||'[]');
+  let USER = JSON.parse(localStorage.getItem('demo_user')||'null');
+
+  const cartCountEl = document.getElementById('cartCount');
+
+  function updateCartCount(){
+    const n = CART.reduce((s,i)=>s+i.qty,0);
+    if(n>0){ cartCountEl.style.display='inline-block'; cartCountEl.textContent = n; } else cartCountEl.style.display='none';
+    localStorage.setItem('demo_cart', JSON.stringify(CART));
+  }
+  updateCartCount();
+
+  /***********************
+   * Render product rows
+   ***********************/
+  function renderCard(p){
+    const div = document.createElement('div'); div.className='card';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.title}">
+      <div class="title">${p.title}</div>
+      <div class="small">${p.brand} • ${p.rating}★</div>
+      <div class="price">₹ ${p.price.toLocaleString('en-IN')}</div>
+      <div class="badges">${p.tags.map(t=>`<span class="badge">${t}</span>`).join('')}</div>
+      <div class="cart-btn">
+        <button class="btn add-cart" data-id="${p.id}">Add to Cart</button>
+        <button class="btn ghost quick" data-id="${p.id}">Quick View</button>
+      </div>
+    `;
+    return div;
+  }
+
+  function populateRows(){
+    const topDeals = document.getElementById('topDealsRow');
+    const highSold = document.getElementById('highSoldRow');
+    const brandsRow = document.getElementById('brandsRow');
+    const lowCost = document.getElementById('lowCostRow');
+    topDeals.innerHTML=''; highSold.innerHTML=''; brandsRow.innerHTML=''; lowCost.innerHTML='';
+    // Top deals: sort by tag Offer or price drop mock
+    PRODUCTS.slice().sort((a,b)=> (b.tags.includes('Offer')?1:0) - (a.tags.includes('Offer')?1:0) || a.price - b.price).forEach(p=> topDeals.appendChild(renderCard(p)));
+    // high sold: by rating
+    PRODUCTS.slice().sort((a,b)=>b.rating-a.rating).slice(0,7).forEach(p=> highSold.appendChild(renderCard(p)));
+    // brands: high quality tags
+    PRODUCTS.filter(p=>p.tags.includes('High Quality')).forEach(p=> brandsRow.appendChild(renderCard(p)));
+    // low cost
+    PRODUCTS.filter(p=>p.tags.includes('Low Cost')).forEach(p=> lowCost.appendChild(renderCard(p)));
+  }
+  populateRows();
+
+  /***********************
+   * Add to cart + quick view
+   ***********************/
+  document.body.addEventListener('click', e=>{
+    const add = e.target.closest('.add-cart');
+    const quick = e.target.closest('.quick');
+    if(add){
+      const id = Number(add.dataset.id);
+      addToCart(id);
+    }
+    if(quick){
+      const id = Number(quick.dataset.id);
+      openQuickView(id);
+    }
+  });
+
+  function addToCart(id){
+    const p = PRODUCTS.find(x=>x.id===id);
+    const item = CART.find(i=>i.id===id);
+    if(item) item.qty++;
+    else CART.push({id:p.id,title:p.title,price:p.price,img:p.img,qty:1});
+    updateCartCount();
+    showToast('Added to cart');
+  }
+
+  /***********************
+   * Toast
+   ***********************/
+  function showToast(msg){
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.position='fixed'; t.style.right='20px'; t.style.bottom='18px';
+    t.style.background='rgba(0,0,0,0.7)'; t.style.padding='10px 14px'; t.style.borderRadius='8px';
+    document.body.appendChild(t);
+    setTimeout(()=>t.style.opacity=0,1800);
+    setTimeout(()=>t.remove(),2600);
+  }
+
+  /***********************
+   * Cart modal
+   ***********************/
+  const modalBack = document.getElementById('modalBack');
+  const modalBox = document.getElementById('modalBox');
+  document.getElementById('cartOpenBtn').addEventListener('click', ()=> openCart());
+
+  function openCart(){
+    renderCartModal();
+    showModal();
+  }
+
+  function renderCartModal(){
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center"><h3>Cart (${CART.length})</h3><div><button class="chip" id="closeModal">Close</button></div></div><hr style="border:none;border-top:1px solid rgba(255,255,255,0.04);margin:12px 0">`;
+    if(CART.length===0){ html += `<div class="small">Your cart is empty. Add some products!</div>`; modalBox.innerHTML = html; return; }
+    html += `<div class="cart-list">`;
+    CART.forEach(ci=>{
+      html += `<div class="cart-item">
+        <img src="${ci.img}" style="width:96px;height:66px;object-fit:cover;border-radius:8px">
+        <div style="flex:1">
+          <div style="font-weight:700">${ci.title}</div>
+          <div class="small">${ci.qty} x ₹ ${ci.price.toLocaleString('en-IN')}</div>
+          <div style="margin-top:6px;display:flex;gap:8px;align-items:center">
+            <div class="qty"><button class="chip qty-dec" data-id="${ci.id}">−</button><div style="padding:4px 8px;background:rgba(255,255,255,0.02);border-radius:6px">${ci.qty}</div><button class="chip qty-inc" data-id="${ci.id}">+</button></div>
+            <button class="chip remove" data-id="${ci.id}">Remove</button>
+            <button class="chip emi" data-id="${ci.id}">EMI Options</button>
+          </div>
+        </div>
+        <div style="text-align:right"><div style="font-weight:800">₹ ${(ci.price*ci.qty).toLocaleString('en-IN')}</div></div>
+      </div>`;
+    });
+    html += `</div><hr style="border:none;border-top:1px solid rgba(255,255,255,0.04);margin:12px 0">`;
+    const subtotal = CART.reduce((s,i)=>s + i.qty * i.price,0);
+    html += `<div style="display:flex;justify-content:space-between;align-items:center"><div><div class="small">Subtotal</div><strong>₹ ${subtotal.toLocaleString('en-IN')}</strong></div><div><button class="btn" id="checkoutBtn">Checkout</button></div></div>`;
+    modalBox.innerHTML = html;
+  }
+
+  modalBack.addEventListener('click', (e)=> { if(e.target === modalBack) closeModal(); });
+  document.body.addEventListener('click', (e)=>{
+    const close = e.target.closest('#closeModal');
+    if(close) closeModal();
+    const inc = e.target.closest('.qty-inc');
+    const dec = e.target.closest('.qty-dec');
+    const rm = e.target.closest('.remove');
+    const emi = e.target.closest('.emi');
+    const checkout = e.target.closest('#checkoutBtn');
+    if(inc){ modifyQty(Number(inc.dataset.id),1); renderCartModal(); }
+    if(dec){ modifyQty(Number(dec.dataset.id),-1); renderCartModal(); }
+    if(rm){ CART = CART.filter(i=>i.id !== Number(rm.dataset.id)); updateCartCount(); renderCartModal(); }
+    if(emi){ showEMIModal(Number(emi.dataset.id)); }
+    if(checkout){ alert('Demo: Proceed to checkout (simulated).'); }
+  });
+
+  function modifyQty(id,delta){
+    const it = CART.find(i=>i.id===id); if(!it) return;
+    it.qty += delta; if(it.qty <=0) CART = CART.filter(i=>i.id!==id);
+    updateCartCount(); localStorage.setItem('demo_cart', JSON.stringify(CART));
+  }
+
+  function showModal(){ modalBack.style.display='flex'; modalBack.setAttribute('aria-hidden','false'); }
+  function closeModal(){ modalBack.style.display='none'; modalBack.setAttribute('aria-hidden','true'); }
+
+  /***********************
+   * Quick View + EMI
+   ***********************/
+  function openQuickView(id){
+    const p = PRODUCTS.find(x=>x.id===id);
+    modalBox.innerHTML = `
+      <div style="display:flex;gap:12px">
+        <img src="${p.img}" style="width:260px;height:180px;object-fit:contain;border-radius:8px">
+        <div style="flex:1">
+          <h3>${p.title}</h3>
+          <div class="small">${p.brand} • ${p.rating}★</div>
+          <div style="margin-top:8px"><strong>₹ ${p.price.toLocaleString('en-IN')}</strong></div>
+          <div style="margin-top:10px">${p.tags.map(t=>`<span class="badge">${t}</span>`).join(' ')}</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" id="addCartNow" data-id="${p.id}">Add to Cart</button>
+            <button class="btn ghost" id="viewEmi" data-id="${p.id}">View EMI</button>
+          </div>
+          <div style="margin-top:12px" class="small"><strong>Specs:</strong> ${Object.entries(p.specs).map(([k,v])=>`${k}: ${v}`).join(' • ')}</div>
+        </div>
+      </div>
+    `;
+    showModal();
+    document.getElementById('addCartNow').addEventListener('click', (e)=>{ addToCart(Number(e.target.dataset.id)); renderCartModal(); });
+    document.getElementById('viewEmi').addEventListener('click', (e)=> showEMIModal(Number(e.target.dataset.id)));
+  }
+
+  function showEMIModal(id){
+    const p = PRODUCTS.find(x=>x.id===id);
+    const months = [3,6,9,12,18,24];
+    let html = `<h3>EMI Options for ${p.title}</h3><div class="small">Price: ₹ ${p.price.toLocaleString('en-IN')}</div><div style="display:flex;gap:8px;margin-top:10px">`;
+    months.forEach(m=>{
+      const monthly = Math.round((p.price / m) + 0.2* (p.price / m)); // naive + fees
+      html += `<div style="padding:10px;background:rgba(255,255,255,0.02);border-radius:8px"><div style="font-weight:700">₹ ${monthly.toLocaleString('en-IN')}</div><div class="small">${m} mo</div></div>`;
+    });
+    html += `</div><div style="margin-top:12px"><button class="chip" id="closeEmi">Close</button></div>`;
+    modalBox.innerHTML = html; showModal();
+    document.getElementById('closeEmi').addEventListener('click', closeModal);
+  }
+
+  /***********************
+   * Promo carousel auto-play + dots
+   ***********************/
+  const promoTrack = document.getElementById('promoTrack');
+  const promoDots = document.getElementById('promoDots');
+  let promoIdx = 0;
+  const promoCount = promoTrack.children.length;
+  for(let i=0;i<promoCount;i++){ const d = document.createElement('div'); d.className='dot'; d.dataset.i=i; promoDots.appendChild(d); }
+  function setPromo(i){
+    promoIdx = (i + promoCount) % promoCount;
+    promoTrack.style.transform = `translateX(-${promoIdx*100}%)`;
+    Array.from(promoDots.children).forEach((d,idx)=> d.classList.toggle('active', idx===promoIdx));
+  }
+  setPromo(0);
+  let promoTimer = setInterval(()=> setPromo(promoIdx+1), 4000);
+  promoDots.addEventListener('click', e=> { const d = e.target.closest('.dot'); if(!d) return; setPromo(Number(d.dataset.i)); clearInterval(promoTimer); promoTimer = setInterval(()=> setPromo(promoIdx+1), 4000); });
+
+  /***********************
+   * Auto promo column (right side) -- rotates every 3s
+   ***********************/
+  const autoPromo = document.getElementById('autoPromo');
+  const AP = [
+    {title:'Free Shipping on orders over ₹999',img:'https://images.unsplash.com/photo-1585386959984-a4155221f2b1?auto=format&fit=crop&w=800&q=60'},
+    {title:'New arrivals: Summer Collection',img:'https://images.unsplash.com/photo-1496180727794-817822f65950?auto=format&fit=crop&w=800&q=60'},
+    {title:'Buy 2, Save 20% on Accessories',img:'https://images.unsplash.com/photo-1536305030018-d873f1b9a6bf?auto=format&fit=crop&w=800&q=60'},
+  ];
+  AP.forEach(a=> autoPromo.innerHTML += `<div style="display:flex;align-items:center;gap:10px;padding:12px"><img src="${a.img}" style="width:86px;height:86px;object-fit:cover;border-radius:8px"><div><strong>${a.title}</strong><div class="small">Limited time</div></div></div>`);
+  let apIdx=0;
+  setInterval(()=>{ apIdx=(apIdx+1)%AP.length; autoPromo.style.transform = `translateY(-${apIdx*100}%)`; }, 3000);
+
+  /***********************
+   * Demand vertical auto-scroll
+   ***********************/
+  const demandList = document.getElementById('demandList');
+  const DEMAND = [
+    'Smartphone Alpha X - Trending',
+    'Ultra Laptop Pro - Fastest Seller',
+    'Designer Headphones - Limited',
+    'OLED TV 55" - Hot Deal',
+    '4K Action Cam - Editor\'s Choice',
+    'Budget Phone Cute - Value Buy'
+  ];
+  DEMAND.forEach(d=> demandList.innerHTML += `<div style="padding:8px;border-radius:8px;background:rgba(0,0,0,0.25)">${d}</div>`);
+  let dIdx=0;
+  setInterval(()=> { dIdx=(dIdx+1)%DEMAND.length; demandList.style.transform=`translateY(-${dIdx*28}px)`; }, 2000);
+
+  /***********************
+   * Quick interactions: location, mic, scanner, signin
+   ***********************/
+  document.getElementById('locBtn').addEventListener('click', ()=> promptLocation());
+  document.getElementById('scannerBtn').addEventListener('click', ()=> openScanner());
+  document.getElementById('scannerSmall').addEventListener('click', ()=> openScanner());
+  document.getElementById('signinBtn').addEventListener('click', ()=> openSignIn());
+  document.getElementById('accountBtn').addEventListener('click', ()=> openAccount());
+
+  function promptLocation(){
+    const loc = prompt('Enter your delivery location (city, pincode etc.)', localStorage.getItem('demo_loc')||'');
+    if(loc){ localStorage.setItem('demo_loc', loc); document.getElementById('locationText').textContent = loc; showToast('Location saved'); }
+  }
+  // show saved location on load
+  const existingLoc = localStorage.getItem('demo_loc'); if(existingLoc) document.getElementById('locationText').textContent = existingLoc;
+
+  /***********************
+   * Scanner (simulate upload)
+   ***********************/
+  function openScanner(){
+    const input = document.createElement('input'); input.type='file'; input.accept='image/*';
+    input.onchange = (ev)=>{
+      const file = ev.target.files[0]; if(!file) return;
+      const url = URL.createObjectURL(file);
+      modalBox.innerHTML = `<h3>Scanned Image</h3><div style="display:flex;gap:12px"><img src="${url}" style="width:180px;height:120px;object-fit:cover;border-radius:8px"><div><div class="small">This is a simulated scan. Use image for visual search in a real app.</div><div style="margin-top:8px"><button class="chip" id="closeScan">Close</button></div></div></div>`;
+      showModal();
+      document.getElementById('closeScan').addEventListener('click', closeModal);
+    };
+    input.click();
+  }
+
+  /***********************
+   * Sign in / Account
+   ***********************/
+  function openSignIn(){
+    modalBox.innerHTML = `<h3>Sign In / Sign Up</h3>
+      <div class="form" style="margin-top:8px">
+        <label class="small">Name</label><input id="name" type="text" placeholder="Full name">
+        <label class="small">Email</label><input id="email" type="email" placeholder="you@example.com">
+        <label class="small">Password</label><input id="pass" type="password" placeholder="password">
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="btn" id="saveUser">Save</button>
+          <button class="btn ghost" id="cancelUser">Cancel</button>
+        </div>
+      </div>`;
+    showModal();
+    document.getElementById('cancelUser').addEventListener('click', closeModal);
+    document.getElementById('saveUser').addEventListener('click', ()=>{
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if(!name || !email){ alert('Please enter name and email'); return; }
+      USER = {name,email};
+      localStorage.setItem('demo_user', JSON.stringify(USER));
+      showToast('Account saved');
+      closeModal();
+    });
+  }
+
+  function openAccount(){
+    if(!USER){ openSignIn(); return; }
+    modalBox.innerHTML = `<h3>Account</h3>
+      <div style="margin-top:8px">
+        <div><strong>${USER.name}</strong></div>
+        <div class="small">${USER.email}</div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" id="signout">Sign Out</button>
+          <button class="btn ghost" id="editAcc">Edit</button>
+        </div>
+      </div>`;
+    showModal();
+    document.getElementById('signout').addEventListener('click', ()=>{ localStorage.removeItem('demo_user'); USER=null; showToast('Signed out'); closeModal(); });
+    document.getElementById('editAcc').addEventListener('click', ()=> openSignIn());
+  }
+
+  /***********************
+   * Voice search (Web Speech API) — simple demo
+   ***********************/
+  const micBtn = document.getElementById('micBtn');
+  let listening = false;
+  let recognition;
+  if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRec();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.onresult = (e)=> {
+      const text = e.results[0][0].transcript;
+      document.getElementById('searchInput').value = text;
+      showToast('Voice: ' + text);
+      recognition.stop();
+      listening=false; micBtn.style.background='transparent';
+    };
+    recognition.onend = ()=> { listening=false; micBtn.style.background='transparent'; };
+  } else {
+    micBtn.title = 'Voice not supported in this browser';
+  }
+
+  micBtn.addEventListener('click', ()=>{
+    if(!recognition){ alert('Voice search not supported'); return; }
+    if(!listening){ recognition.start(); listening=true; micBtn.style.background='rgba(255,255,255,0.06)'; } else { recognition.stop(); listening=false; micBtn.style.background='transparent'; }
+  });
+
+  /***********************
+   * Quick view via search/filters
+   ***********************/
+  document.getElementById('searchInput').addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ const q = e.target.value.trim().toLowerCase(); if(!q) return; const found = PRODUCTS.find(p=> p.title.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q)); if(found) openQuickView(found.id); else alert('No results (demo).'); }
+  });
+
+  /***********************
+   * Quick open deals
+   ***********************/
+  document.getElementById('dealsOpen').addEventListener('click', ()=> { document.querySelector('[data-cat="offers"]').scrollIntoView({behavior:'smooth'}); showToast('Filter: Offers'); });
+
+  /***********************
+   * Quick row mouse drag to scroll
+   ***********************/
+  function enableDragScroll(container){
+    let isDown=false, startX, scrollLeft;
+    container.addEventListener('mousedown', (e)=>{ isDown=true; container.classList.add('active'); startX = e.pageX - container.offsetLeft; scrollLeft = container.scrollLeft; });
+    container.addEventListener('mouseleave', ()=>{ isDown=false; container.classList.remove('active'); });
+    container.addEventListener('mouseup', ()=>{ isDown=false; container.classList.remove('active'); });
+    container.addEventListener('mousemove', (e)=>{ if(!isDown) return; e.preventDefault(); const x = e.pageX - container.offsetLeft; const walk = (x - startX) * 1.5; container.scrollLeft = scrollLeft - walk; });
+  }
+  ['topDealsRow','highSoldRow','brandsRow','lowCostRow'].forEach(id=>{
+    const el = document.getElementById(id); enableDragScroll(el);
+  });
+
+  /***********************
+   * Quick view binding for add to cart from modal
+   ***********************/
+  document.body.addEventListener('click', (e)=>{
+    const addNow = e.target.closest('#addCartNow');
+    if(addNow){ addToCart(Number(addNow.dataset.id)); closeModal(); }
+  });
+
+  /***********************
+   * Quick view open for items in rows (delegation)
+   ***********************/
+  ['topDealsRow','highSoldRow','brandsRow','lowCostRow'].forEach(id=>{
+    document.getElementById(id).addEventListener('click', (e)=>{
+      const card = e.target.closest('.card');
+      if(!card) return;
+      // find product by contained title
+      const titleEl = card.querySelector('.title');
+      if(!titleEl) return;
+      const title = titleEl.textContent.trim();
+      const p = PRODUCTS.find(x=>x.title===title);
+      if(p) openQuickView(p.id);
+    });
+  });
+
+  /***********************
+   * Offers button
+   ***********************/
+  document.getElementById('offersBtn').addEventListener('click', ()=>{
+    modalBox.innerHTML = `<h3>Ongoing Offers</h3><div class="small" style="margin-top:8px">• Flat discounts • Bank offers • Exchange bonuses (simulated)</div><div style="margin-top:12px"><button class="chip" id="closeOffers">Close</button></div>`;
+    showModal();
+    document.getElementById('closeOffers').addEventListener('click', closeModal);
+  });
+
+  /***********************
+   * Quick helpers
+   ***********************/
+  function showToast(msg){ /* small wrapper to not duplicate */ const t = document.createElement('div'); t.textContent = msg; t.style.position='fixed'; t.style.right='20px'; t.style.bottom='18px'; t.style.background='rgba(0,0,0,0.7)'; t.style.padding='10px 14px'; t.style.borderRadius='8px'; document.body.appendChild(t); setTimeout(()=>t.style.opacity=0,1400); setTimeout(()=>t.remove(),2200); }
+  document.getElementById('shopNow').addEventListener('click', ()=> window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));
+  document.getElementById('locBtn').addEventListener('click', promptLocation);
+
+  // initialize UI
+  updateCartCount();
+</script>
+</body>
+</html>
